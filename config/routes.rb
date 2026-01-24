@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       post "order/register", to: "order#register"
+      post "order/update", to: "order#update"
+      get "tracking", to: "tracking#get_path"
     end
   end
 end
