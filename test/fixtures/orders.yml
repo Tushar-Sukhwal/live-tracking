@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  customer_lat: 1.5
+  customer_long: 1.5
+  company_id: MyString
+  tracking_id: MyString
+  outlet_lat: 1.5
+  outlet_long: 1.5
+  order_status: MyString
+  tracking_status: MyString
+
+two:
+  customer_lat: 1.5
+  customer_long: 1.5
+  company_id: MyString
+  tracking_id: MyString
+  outlet_lat: 1.5
+  outlet_long: 1.5
+  order_status: MyString
+  tracking_status: MyString
