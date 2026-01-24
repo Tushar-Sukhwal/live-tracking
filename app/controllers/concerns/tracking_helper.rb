@@ -4,6 +4,9 @@
 # get_tracking_id_from_delivery_boy_api_key
 # get_tracking_status_from_tracking_id
 module TrackingHelper
+  # TODO test all the methods
+
+
   # returns hashset
   # {
   #   "customer_lat" => 12.77883,
@@ -60,5 +63,30 @@ module TrackingHelper
       }
     end
     nil
+  end
+
+  def set_delivery_boy_coords_using_tracking_id?(tracking_id, delivery_boy_lat, delivery_boy_long)
+      return false if tracking_id.nil? or delivery_boy_lat.nil? or delivery_boy_long.nil?
+
+      key = "tracking:delivery_boy_coords:#{tracking_id}"
+
+      REDIS.hset(
+        key,
+        "delivery_boy_lat", delivery_boy_lat,
+        "delivery_boy_long", delivery_boy_long
+      )
+      true
+  end
+
+  def get_tracking_id_from_delivery_boy_api_key(delivery_boy_api_key)
+    return nil if delivery_boy_api_key.nil?
+
+    key = "tracking:tracking_id:#{delivery_boy_api_key}"
+
+    data = REDIS.get(key)
+
+    # TODO get from the db if not in redis and cache it then
+    # TODO-PRIORITY first make api key model 
+    data unless data.empty?
   end
 end

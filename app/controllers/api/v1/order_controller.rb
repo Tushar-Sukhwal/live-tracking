@@ -11,7 +11,6 @@ class Api::V1::OrderController < ApplicationController
         "WAITING"
       end
 
-
     order = Order.new(
       customter_lat: params[:customter_lat],
       customer_long: params[:customer_long],
