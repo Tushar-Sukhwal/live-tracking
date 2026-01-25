@@ -121,11 +121,7 @@ module TrackingHelper
       "?overview=full&geometries=polyline"
     )
     # TODO add appropriate timeouts here because osrm can take long time
-    http = Net::HTTP.new(uri.host, uri.port)
-    http.use_ssl = true
-
-    request = Net::HTTP::Get.new(uri)
-    response = http.request(request)
+    response = Net::HTTP.get_response(uri)
 
     unless response.is_a?(NET::HTTP)
       # TODO log here when you get the logger object
@@ -134,7 +130,7 @@ module TrackingHelper
 
     data = JSON.parse(response.body)
     route = data["routes"][0]
-
+    # Improvement -> use dig here
     {
       "distance_meters" => route["distance"],
       "duration_seconds" => route["duration"],

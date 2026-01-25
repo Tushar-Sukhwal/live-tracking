@@ -1,4 +1,5 @@
 class Api::V1::TrackingController < ApplicationController
+  # get the path data (customer will call this)
   def get_path
     render json: { message: "please provide a tracking id" }, status: 409 if params[:tracking_id].nil?
 
@@ -19,7 +20,33 @@ class Api::V1::TrackingController < ApplicationController
     end
 
     get_path_data_from_osrm(delivery_boy_coords, customer_coords)
-    
+
     nil
+  end
+
+  # update the delivery boy coords
+  # send api_key in body (not in params)
+  def update
+    if params[:api_key].nil? or params[:delivery_boy_lat].nil? or params[:delivery_boy_long].nil?
+      render json: {
+        message: "please send all fields"
+      }, status: 400 # bad request
+    end
+
+    tracking_id = get_tracking_id_from_delivery_boy_api_key(params[:api_key])
+    if tracking_id.nil?
+      render json: {
+        message: "invalid api key"
+      }, status: 400
+    end
+
+    if set_delivery_boy_coords_using_tracking_id?(tracking_id, params[:delivery_boy_lat], params[:delivery_boy_long])
+      render json: {
+        message: "location updated succesfully"
+      }, status: 200
+    end
+    render json: {
+      message: "failed to update location"
+    }, status: 400
   end
 end

@@ -22,7 +22,7 @@ class Api::V1::OrderController < ApplicationController
       outlet_lat: params[:outlet_lat],
       outlet_long: params[:outlet_long]
     )
-
+    # TODO Priority -> here also send the delivery_boy_api key
     if order.save()
       render json: {
         message: "successfully created order",
@@ -63,12 +63,13 @@ class Api::V1::OrderController < ApplicationController
 
   # FUTURE intergate this function in model.rb as a before_create method
   def generate_tracking_id
-    # TODO create index on tracking_id
-    while true
-      date_part = Time.current.strftime("%d%m%y")
-      random_part = SecureRandom.alphanumeric(6).upcase.gsub(/[0-9]/, ("A".."Z").to_a.sample)
+    date_part = Time.current.strftime("%d%m%y")
+
+    loop do
+      random_part = SecureRandom.alphanumeric(6).upcase
       tracking_id = "TRK-#{date_part}-#{random_part}"
-      break tracking_id unless Order.exists?(tracking_id: tracking_id)
+
+      return tracking_id unless Order.exists?(tracking_id: tracking_id)
     end
   end
 end
