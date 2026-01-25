@@ -86,7 +86,25 @@ module TrackingHelper
     data = REDIS.get(key)
 
     # TODO get from the db if not in redis and cache it then
-    # TODO-PRIORITY first make api key model 
+    # TODO-PRIORITY first make api key model
     data unless data.empty?
   end
+
+  def get_tracking_status_from_tracking_id(tracking_id)
+    return nil if tracking_id.nil?
+
+    key = "tracking:tracking_status:#{tracking_id}"
+
+    data = REDIS.get(key)
+    return data unless data.empty?
+
+    order = Order.find_by(tracking_id: tracking_id)
+    return nil if order.nil?
+
+    REDIS.set(key, order.tracking_status)
+    order.tracking_status
+  end
+
+  get_path_data_from_osrm(delivery_boy_coords, customer_coords)
+
 end
