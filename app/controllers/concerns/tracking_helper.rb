@@ -1,3 +1,5 @@
+require "net/http" # https://ruby-doc.org/stdlib-2.7.0/libdoc/net/http/rdoc/Net/HTTP.html
+
 # get_customer_coords_from_tracking_id
 # get_delivery_boy_coords_from_tracking_id
 # set_delivery_boy_coords_using_tracking_id
@@ -105,6 +107,38 @@ module TrackingHelper
     order.tracking_status
   end
 
-  get_path_data_from_osrm(delivery_boy_coords, customer_coords)
+  def get_path_data_from_osrm(delivery_boy_coords, customer_coords)
+    nil if delivery_boy_coords.nil? or customer_coords.nil?
 
+    start_long = delivery_boy_coords["delivery_boy_long"]
+    start_lat = delivery_boy_coords["delivery_boy_lat"]
+    end_long = customer_coords["customer_long"]
+    end_lat = customer_coords["customer_lat"]
+
+    uri = URI(
+      "https://router.project-osrm.org/route/v1/driving/" \
+      "#{start_long},#{start_lat};#{end_long},#{end_lat}" \
+      "?overview=full&geometries=polyline"
+    )
+    # TODO add appropriate timeouts here because osrm can take long time
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = true
+
+    request = Net::HTTP::Get.new(uri)
+    response = http.request(request)
+
+    unless response.is_a?(NET::HTTP)
+      # TODO log here when you get the logger object
+      reutrn nil
+    end
+
+    data = JSON.parse(response.body)
+    route = data["routes"][0]
+
+    {
+      "distance_meters" => route["distance"],
+      "duration_seconds" => route["duration"],
+      "geometry" => route["geometry"]
+    }
+  end
 end
