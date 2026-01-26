@@ -20,7 +20,7 @@ class Api::V1::OrderController < ApplicationController
     # transaction
 
     # used create instead of new so that we dont have to do .save()
-    # also create! will raise error whereas create will just return nil
+    # also create! will raise error whereas create will just return false
     ActiveRecord::Base.transaction do
       order = Order.create!(
         customer_lat: params[:customer_lat],

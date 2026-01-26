@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_26_090520) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_26_115536) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_26_090520) do
     t.datetime "created_at", null: false
     t.float "customer_lat"
     t.float "customer_long"
+    t.string "order_id"
     t.string "order_status"
     t.float "outlet_lat"
     t.float "outlet_long"

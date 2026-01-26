@@ -38,3 +38,25 @@ data = JSON.parse(response.body)
 
 - dig -> returns the value of the key if it exists, otherwise returns nil. better because does not raise an error.
 
+```ruby
+begin
+  ActiveRecord::Base.transaction do
+    # code 
+  end
+rescue ActiveRecord::RecordInvalid => e
+  # code to handle the error
+end
+```
+
+.save! -> will raise error if the record is not valid. same for create!, update!, destroy!
+.save -> will return false if the record is not valid. same for create, update, destroy
+
+
+TODO List 
+- [ ] creating looging object for errors and logging in a separate file
+- [ ] add validation to the model 
+- [ ] add relations to the model
+- [ ] add resuce blocks for errors
+- [ ] start working on ops api 
+- [ ] implement a helper class just to set and get redis values with error logging
+- [ ] 
