@@ -1,0 +1,2 @@
+class CompanyApiKey < ApplicationRecord
+end

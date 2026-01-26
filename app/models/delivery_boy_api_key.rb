@@ -1,0 +1,2 @@
+class DeliveryBoyApiKey < ApplicationRecord
+end

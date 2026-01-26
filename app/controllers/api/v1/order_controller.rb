@@ -1,39 +1,57 @@
 class Api::V1::OrderController < ApplicationController
   def register
     # check if all params are present
-    if params[:customter_lat].nil? or params[:customter_long].nil? or params[:company_id].nil? or params[:tracking_id].nil? or params[:outlet_lat].nil? or params[:outlet_long].nil? or params[:order_status].nil? or params[:order_id].nil?
-      render json: { message: "All fields are not present" }, status: 409
+    if params[:customer_lat].nil? or params[:customer_long].nil? or params[:company_id].nil? or params[:outlet_lat].nil? or params[:outlet_long].nil? or params[:order_status].nil? or params[:order_id].nil?
+      return render json: { message: "All fields are not present" }, status: 422 # validation error
     end
     tracking_status =
-      if params[:order_status] = "OUT_FOR_DELIVERY"
+      if params[:order_status] == "OUT_FOR_DELIVERY"
         "STARTED"
       else
         "WAITING"
       end
 
-    order = Order.new(
-      customter_lat: params[:customter_lat],
-      customer_long: params[:customer_long],
-      tracking_status: tracking_status,
-      comapny_id: params[:company_id],
-      tracking_id: generate_tracking_id,
-      order_id: params[:order_id],
-      order_status: params[:order_status],
-      outlet_lat: params[:outlet_lat],
-      outlet_long: params[:outlet_long]
-    )
-    # TODO Priority -> here also send the delivery_boy_api key
-    if order.save()
+
+    # temp varibles just to access outside the transaction
+    order = nil
+    delivery_boy_api_key = nil
+
+    begin
+    # transaction
+
+    # used create instead of new so that we dont have to do .save()
+    # also create! will raise error whereas create will just return nil
+    ActiveRecord::Base.transaction do
+      order = Order.create!(
+        customer_lat: params[:customer_lat],
+        customer_long: params[:customer_long],
+        tracking_status: tracking_status,
+        company_id: params[:company_id],
+        tracking_id: generate_tracking_id,
+        order_id: params[:order_id],
+        order_status: params[:order_status],
+        outlet_lat: params[:outlet_lat],
+        outlet_long: params[:outlet_long],
+      )
+      delivery_boy_api_key = DeliveryBoyApiKey.create!(
+        api_key: SecureRandom.uuid,
+        is_active: true,
+        tracking_id: order.tracking_id
+      )
+    end
+    render json: {
+      message: "successfully created order",
+      tracking_id: order.tracking_id,
+      tracking_url: "http://localhost:4000/tracking?tracking_id=#{order.tracking_id}",
+      delivery_boy_api_key: delivery_boy_api_key.api_key
+    }, status: 200
+
+    rescue ActiveRecord::RecordInvalid => e
+      # TODO log error
       render json: {
-        message: "successfully created order",
-        tracking_id: order.tracking_id,
-        tracking_url: "http://localhost:4000/tracking?tracking_id=#{order.tracking_id}"
-      }, status: 200
-    else
-      render json: {
-        message: "error registering order",
-        error: order.error.full_message
-      }
+        message: "error in registering order",
+        error: e.record.errors.full_messages
+      }, status: 400
     end
   end
 
