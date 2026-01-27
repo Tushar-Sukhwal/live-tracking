@@ -53,7 +53,7 @@ end
 
 
 .pluck -> returns an array of values from the column, better than map because it is more efficient(does not instantiate the objects)
-
+.freeze -> makes the object immutable
 
 
 TODO List 
