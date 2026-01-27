@@ -62,11 +62,27 @@ class Api::V1::OrderController < ApplicationController
     order = Order.find_by(tracking_id: params[:tracking_id])
 
     if order.nil?
-      render json: { message: "no order found" }, status: :unprocessable_entity
+      return render json: { message: "no order found" }, status: :unprocessable_entity
     end
 
-    # TODO update the tracking_status accordingly
+    if [ "FINISHED", "TERMINATED" ].include?(order.tracking_status)
+      return render json: {
+        message: "tracking is finished, cannot update the status",
+        tracking_status: order.tracking_status
+      }, status: :ok # QUESTION -> what should be the status here
+    end
 
+
+    return render json: { message: "cannot update to initialised again" }, status: :ok if [ "INITIALISED" ].include?(params[:order_status])
+
+    if [ "OUT_FOR_DELIVERY" ].include?(params[:order_status])
+      # TODO mark the tracking_status as stated
+    end
+
+    if [ "CANCELLED", "DELIVERED" ].include?(params[:order_status])
+      # TODO makr the tracking_status as finished
+    end
+    # TODO refresh all caches
     if order.update(order_status: params[:order_status])
       render json: { message: "Order modified successfully" }, status: :ok
     else

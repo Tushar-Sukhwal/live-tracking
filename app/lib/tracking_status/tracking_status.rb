@@ -11,7 +11,7 @@ module TrackingStatus
   TRACKING_STATUS_CODES = {
     "STARTED" => "tracking is stated", # true
     "FINISHED" => "tracking is finised", # false
-    "STALE" => "tracking is still on but the data is stale", # true
+    "STALE" => "tracking is still on but the data is stale", # true this code can be changed by updating the order
     "WAITING" => "order is in waiting state, tracking will start once when order status is updated", # false
     "TERMINATED" => "tracking terminated due to no updates" # false
   }.freeze()
@@ -22,3 +22,18 @@ module TrackingStatus
     order && tracking
   end
 end
+
+
+# cases 
+
+
+# old_order_status == CANCELLED or DELIVERED      => no update
+# tracking_status == FINISHED or TERMINATED       => no updates
+
+# new_order_status == INITIALISED                 => cannot update to initialised again
+
+# new_order_status == OUT_FOR_DELIVERY            => tracking_staus = STARTED
+
+# new_order_status == CANCELLED or DELIVERED      => tracking_status = FINISHED
+
+# new_order_status 
