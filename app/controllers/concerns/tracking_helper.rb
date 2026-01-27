@@ -83,10 +83,15 @@ module TrackingHelper
     key = "tracking:tracking_id:#{delivery_boy_api_key}"
 
     data = REDIS.get(key)
+    return data unless data.empty?
 
-    # TODO get from the db if not in redis and cache it then
-    # TODO-PRIORITY first make api key model
-    data unless data.empty?
+    # TODO make index on api_key
+    api_key_object = DeliveryBoyApiKey.find_by(api_key: delivery_boy_api_key)
+
+    return nil if api_key_object.nil?
+
+    REDIS.set(key, api_key_object.tracking_id)
+    api_key_object.tracking_id
   end
 
   def get_tracking_status_from_tracking_id(tracking_id)
@@ -133,5 +138,31 @@ module TrackingHelper
       "duration_seconds" => route["duration"],
       "geometry" => route["geometry"]
     }
+  end
+
+  def get_path_from_redis(tracking_id)
+    key = "tracking:path:#{tracking_id}"
+
+    data = REDIS.hgetall(key)
+
+    return {} if data.empty?
+
+    {
+      "geometry" => data["geometry"],
+      "distance_meters" => data["distance_meters"].to_f,
+      "duration_seconds" => data["duration_seconds"].to_f
+    }
+  end
+
+  # path hash
+  def set_path_in_redis(tracking, path)
+    key = "tracking:path:#{tracking_id}"
+
+    REDIS.hset(
+      key,
+      "geometry", path["geometry"],
+      "distance_meters", path["distance_meters"],
+      "duration_seconds", path["duration_seconds"]
+    )
   end
 end

@@ -19,7 +19,17 @@ class Api::V1::TrackingController < ApplicationController
       }, status: 500
     end
 
+    redis_path = get_path_from_redis(params[:tracking_id])
+
+    unless redis_path.empty?
+      return render json: {
+        message: "ye lo path data",
+        path: redis_path
+      }, status: 200
+    end
+
     path = get_path_data_from_osrm(delivery_boy_coords, customer_coords)
+    set_path_in_redis(params[:tracking_id], path)
 
     if path.nil?
       render json: {
