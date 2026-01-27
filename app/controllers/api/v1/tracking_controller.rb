@@ -19,9 +19,17 @@ class Api::V1::TrackingController < ApplicationController
       }, status: 500
     end
 
-    get_path_data_from_osrm(delivery_boy_coords, customer_coords)
+    path = get_path_data_from_osrm(delivery_boy_coords, customer_coords)
 
-    nil
+    if path.nil?
+      render json: {
+        message: "error fetching data from osrm, please try again"
+      }, status: 500
+    end
+    render json: {
+      message: "ye lo path data",
+      path: path
+    }, status: 200
   end
 
   # update the delivery boy coords

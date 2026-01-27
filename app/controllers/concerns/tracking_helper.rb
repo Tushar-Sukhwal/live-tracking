@@ -6,9 +6,6 @@ require "net/http" # https://ruby-doc.org/stdlib-2.7.0/libdoc/net/http/rdoc/Net/
 # get_tracking_id_from_delivery_boy_api_key
 # get_tracking_status_from_tracking_id
 module TrackingHelper
-  # TODO test all the methods
-
-
   # returns hashset
   # {
   #   "customer_lat" => 12.77883,
