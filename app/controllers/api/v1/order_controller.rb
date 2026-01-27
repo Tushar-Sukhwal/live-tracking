@@ -1,8 +1,7 @@
 class Api::V1::OrderController < ApplicationController
   def register
-    # check if all params are present
     if params[:customer_lat].nil? or params[:customer_long].nil? or params[:company_id].nil? or params[:outlet_lat].nil? or params[:outlet_long].nil? or params[:order_status].nil? or params[:order_id].nil?
-      return render json: { message: "All fields are not present" }, status: 422 # validation error
+      return render json: { message: "All fields are not present" }, status: :unprocessable_entity
     end
     tracking_status =
       if params[:order_status] == "OUT_FOR_DELIVERY"
@@ -12,15 +11,10 @@ class Api::V1::OrderController < ApplicationController
       end
 
 
-    # temp varibles just to access outside the transaction
     order = nil
     delivery_boy_api_key = nil
 
-    begin
-    # transaction
-
-    # used create instead of new so that we dont have to do .save()
-    # also create! will raise error whereas create will just return false
+    begin # transaction
     ActiveRecord::Base.transaction do
       order = Order.create!(
         customer_lat: params[:customer_lat],
@@ -42,37 +36,41 @@ class Api::V1::OrderController < ApplicationController
     render json: {
       message: "successfully created order",
       tracking_id: order.tracking_id,
-      tracking_url: "http://localhost:4000/tracking?tracking_id=#{order.tracking_id}",
+      tracking_url: "http://localhost:4000/tracking?tracking_id=#{order.tracking_id}", # fetch base_url from env
       delivery_boy_api_key: delivery_boy_api_key.api_key
-    }, status: 200
+    }, status: :ok
 
     rescue ActiveRecord::RecordInvalid => e
-      # TODO log error
       render json: {
         message: "error in registering order",
         error: e.record.errors.full_messages
-      }, status: 400
+      }, status: :internal_server_error
     end
   end
 
   def update
-    # check api key
     if params[:tracking_id].nil? or params[:order_status].nil?
-      render json: { message: "please send all params" }, status: 409
+      return render json: { message: "please send all params" }, status: :unprocessable_entity
+    end
+
+    unless is_company_api_key_valid?(params[:api_key])
+      return render json: {
+        message: "invalid api key"
+      }, status: :unauthorized
     end
 
     order = Order.find_by(tracking_id: params[:tracking_id])
 
     if order.nil?
-      render json: { message: "no order found" }, status: 404
+      render json: { message: "no order found" }, status: :unprocessable_entity
     end
 
     # TODO update the tracking_status accordingly
 
     if order.update(order_status: params[:order_status])
-      render json: { message: "Order modified successfully" }, status: 200
+      render json: { message: "Order modified successfully" }, status: :ok
     else
-      render json: { message: "Error while updating the order, please try again" }, status: 404
+      render json: { message: "Error while updating the order, please try again" }, status: :internal_server_error
     end
   end
 
@@ -89,5 +87,11 @@ class Api::V1::OrderController < ApplicationController
 
       return tracking_id unless Order.exists?(tracking_id: tracking_id)
     end
+  end
+
+  def is_company_api_key_valid?(company_api_key)
+    api_key = CompanyApiKey.find_by(api_key: company_api_key)
+
+    !api_key.nil?
   end
 end

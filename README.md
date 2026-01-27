@@ -48,12 +48,12 @@ rescue ActiveRecord::RecordInvalid => e
 end
 ```
 
-.save! -> will raise error if the record is not valid. same for create!, update!, destroy!
-.save -> will return false if the record is not valid. same for create, update, destroy
+- .save! -> will raise error if the record is not valid. same for create!, update!, destroy! 
+- .save -> will return false if the record is not valid. same for create, update, destroy
 
 
-.pluck -> returns an array of values from the column, better than map because it is more efficient(does not instantiate the objects)
-.freeze -> makes the object immutable
+- .pluck -> returns an array of values from the column, better than map because it is more efficient(does not instantiate the objects
+- .freeze -> makes the object immutable
 
 
 TODO List 
@@ -63,4 +63,7 @@ TODO List
 - [ ] add resuce blocks for errors
 - [ ] start working on ops api 
 - [ ] implement a helper class just to set and get redis values with error logging
-- [ ] 
+
+
+Stuff to take care of 
+- return before render json when returning early

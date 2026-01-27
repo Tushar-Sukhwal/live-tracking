@@ -11,13 +11,14 @@ module TrackingStatus
   TRACKING_STATUS_CODES = {
     "STARTED" => "tracking is stated", # true
     "FINISHED" => "tracking is finised", # false
-    "STALE" => "tracking is still on but the data is stale" # true
+    "STALE" => "tracking is still on but the data is stale", # true
+    "WAITING" => "order is in waiting state, tracking will start once when order status is updated", # false
+    "TERMINATED" => "tracking terminated due to no updates" # false
   }.freeze()
 
   def should_send_tracking_data?(order_status, tracking_status)
-    order = order_status == "OUT_FOR_DELIVERY" ? true : false
-    tracking = tracking_status == "FINISHED" ? false : true
-
+    order = [ "OUT_FOR_DELIVERY" ].include?(order_status)
+    tracking = [ "STARTED", "STALE" ].include?(tracking_status)
     order && tracking
   end
 end
