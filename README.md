@@ -52,6 +52,10 @@ end
 .save -> will return false if the record is not valid. same for create, update, destroy
 
 
+.pluck -> returns an array of values from the column, better than map because it is more efficient(does not instantiate the objects)
+
+
+
 TODO List 
 - [ ] creating looging object for errors and logging in a separate file
 - [ ] add validation to the model 

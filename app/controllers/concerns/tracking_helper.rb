@@ -5,12 +5,11 @@ require "net/http" # https://ruby-doc.org/stdlib-2.7.0/libdoc/net/http/rdoc/Net/
 # set_delivery_boy_coords_using_tracking_id
 # get_tracking_id_from_delivery_boy_api_key
 # get_tracking_status_from_tracking_id
+# get_path_data_from_osrm(delivery_boy_coords, customer_coords)
+# get_path_from_redis(tracking_id)
+
+
 module TrackingHelper
-  # returns hashset
-  # {
-  #   "customer_lat" => 12.77883,
-  #   "customer_long" => 77.43422
-  # }
   def get_customer_coords_from_tracking_id(tracking_id)
     return nil if tracking_id.nil?
 
@@ -125,10 +124,7 @@ module TrackingHelper
     # TODO add appropriate timeouts here because osrm can take long time
     response = Net::HTTP.get_response(uri)
 
-    unless response.is_a?(NET::HTTP)
-      # TODO log here when you get the logger object
-      reutrn nil
-    end
+    # TODO handle bad response 
 
     data = JSON.parse(response.body)
     route = data["routes"][0]
@@ -154,7 +150,7 @@ module TrackingHelper
     }
   end
 
-  # path hash
+  # path is hash
   def set_path_in_redis(tracking, path)
     key = "tracking:path:#{tracking_id}"
 
